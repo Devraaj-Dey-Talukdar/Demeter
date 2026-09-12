@@ -10,6 +10,7 @@ from database import init_database, save_reading
 
 
 def analyze_environment(temperature, humidity, soil_moisture):
+
     # Temperature status
     if temperature >= 35:
         temp_status = "HIGH"
@@ -31,20 +32,24 @@ def analyze_environment(temperature, humidity, soil_moisture):
         hum_status = "NORMAL"
 
     # Soil status
-    if soil_moisture >= 70:
-        soil_status = "WET"
-    elif soil_moisture >= 40:
-        soil_status = "MOIST"
-    elif soil_moisture >= 20:
+    # Must remain consistent with the Arduino classification.
+
+    if soil_moisture <= 15:
         soil_status = "DRY"
+    elif soil_moisture <= 35:
+        soil_status = "DRYISH"
+    elif soil_moisture <= 70:
+        soil_status = "MOIST"
     else:
-        soil_status = "VERY DRY"
+        soil_status = "WET"
 
     # Overall status
-    if temperature >= 35 or humidity >= 80 or soil_moisture < 20:
+    if temperature >= 35 or humidity >= 80 or soil_moisture <= 15:
         overall = "CONCERNING"
-    elif temperature >= 30 or humidity >= 60 or soil_moisture < 40:
+
+    elif temperature >= 30 or humidity >= 60 or soil_moisture <= 35:
         overall = "ELEVATED"
+
     else:
         overall = "NORMAL"
 
