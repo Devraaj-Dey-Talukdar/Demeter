@@ -1,15 +1,14 @@
-#include <DHT.h>
-
 /*
 ============================================================
-                    DEMETER v0.1
-             Environmental Intelligence System
+                    DEMETER v0.2
+          Environmental Intelligence System
 ============================================================
 
 Hardware:
     Arduino UNO R3
     DHT11
     Capacitive Soil Moisture Sensor
+    LDR Module
 
 Connections:
     DHT11 DATA  -> D2
@@ -17,8 +16,13 @@ Connections:
     DHT11 GND   -> GND
 
     Soil AOUT  -> A0
-    Soil VCC   -> 5V
-    Soil GND   -> GND
+    Soil VCC  -> 5V
+    Soil GND  -> GND
+
+    LDR AO     -> A1
+    LDR VCC   -> 5V
+    LDR GND   -> GND
+    LDR DO    -> Not connected
 
 Serial:
     9600 baud
@@ -26,64 +30,77 @@ Serial:
 Output:
     JSON
 
-Example:
-{
-  "temperature":32.1,
-  "humidity":47.0,
-  "soil_raw":358,
-  "soil_moisture":50,
-  "soil_condition":"MOIST"
-}
+Important:
+    light_index is a relative brightness index.
+    It is NOT a lux measurement.
 
 ============================================================
 */
 
 
+#include <DHT.h>
+
+
 // ============================================================
-// 1. DHT11 CONFIGURATION
+// 1. PIN CONFIGURATION
 // ============================================================
 
 #define DHT_PIN 2
 #define DHT_TYPE DHT11
 
+#define SOIL_PIN A0
+#define LDR_PIN A1
+
 DHT dht(DHT_PIN, DHT_TYPE);
 
 
 // ============================================================
-// 2. SOIL SENSOR CONFIGURATION
+// 2. SOIL CALIBRATION
 // ============================================================
-
-#define SOIL_PIN A0
-
-
-/*
-Our experimentally observed calibration range:
-
-DRY-ISH  ≈ 429
-WET      ≈ 207
-
-Higher raw value = drier
-Lower raw value  = wetter
-*/
-
 
 #define SOIL_DRY_REFERENCE 429
 #define SOIL_WET_REFERENCE 207
 
-
-// Number of readings used for averaging
 #define SOIL_SAMPLE_COUNT 10
 
 
 // ============================================================
-// 3. READING INTERVAL
+// 3. LDR CALIBRATION
+// ============================================================
+
+/*
+    Your measured calibration:
+
+    Darkest tested condition:
+        LDR covered with black T-shirt
+        Raw ≈ 1023
+
+    Brightest tested condition:
+        Sensor directed toward the window
+        Two phone flashlights pointed at it
+        Raw ≈ 143
+
+    Your circuit behaves inversely:
+
+        Higher raw value → darker
+        Lower raw value  → brighter
+*/
+
+#define LDR_DARK_REFERENCE 1023
+#define LDR_BRIGHT_REFERENCE 143
+
+#define LDR_SAMPLE_COUNT 10
+
+
+// ============================================================
+// 4. TIMING
 // ============================================================
 
 #define READ_INTERVAL 2000
 
 
 // ============================================================
-// 4. READ SOIL SENSOR
+// 5. READ SOIL SENSOR
 // ============================================================
 
 int readSoilSensor()
@@ -93,7 +110,6 @@ int readSoilSensor()
     for (int i = 0; i < SOIL_SAMPLE_COUNT; i++)
     {
         total += analogRead(SOIL_PIN);
-
         delay(20);
     }
 
@@ -102,151 +118,145 @@ int readSoilSensor()
 
 
 // ============================================================
-// 5. CONVERT RAW VALUE → MOISTURE %
+// 6. CALCULATE SOIL MOISTURE INDEX
 // ============================================================
 
 int calculateMoisture(int raw)
 {
     /*
-    --------------------------------------------------------
     Experimental calibration curve
 
-    Raw ADC        Approximate moisture %
+    Raw ADC        Approximate moisture index
     --------------------------------------------------------
-    429            0%
-    420            5%
-    415            10%
-    373            30%
-    353            40%
-    335            50%
-    294            70%
-    207            100%
-    --------------------------------------------------------
+    429            0
+    420            5
+    415            10
+    373            30
+    353            40
+    335            50
+    294            70
+    207            100
 
-    These values represent a relative soil-moisture index,
-    NOT laboratory-measured volumetric water content.
-    --------------------------------------------------------
+    This is a relative soil-moisture index,
+    not scientifically measured volumetric water content.
     */
 
-
-    // --------------------------------------------------------
-    // DRY END
-    // --------------------------------------------------------
-
     if (raw >= 429)
-    {
         return 0;
-    }
-
-
-    // --------------------------------------------------------
-    // 420 → 429
-    // --------------------------------------------------------
 
     if (raw >= 420)
-    {
         return map(raw, 429, 420, 0, 5);
-    }
-
-
-    // --------------------------------------------------------
-    // 415 → 420
-    // --------------------------------------------------------
 
     if (raw >= 415)
-    {
         return map(raw, 420, 415, 5, 10);
-    }
-
-
-    // --------------------------------------------------------
-    // 373 → 415
-    // --------------------------------------------------------
 
     if (raw >= 373)
-    {
         return map(raw, 415, 373, 10, 30);
-    }
-
-
-    // --------------------------------------------------------
-    // 353 → 373
-    // --------------------------------------------------------
 
     if (raw >= 353)
-    {
         return map(raw, 373, 353, 30, 40);
-    }
-
-
-    // --------------------------------------------------------
-    // 335 → 353
-    // --------------------------------------------------------
 
     if (raw >= 335)
-    {
         return map(raw, 353, 335, 40, 50);
-    }
-
-
-    // --------------------------------------------------------
-    // 294 → 335
-    // --------------------------------------------------------
 
     if (raw >= 294)
-    {
         return map(raw, 335, 294, 50, 70);
-    }
-
-
-    // --------------------------------------------------------
-    // 207 → 294
-    // --------------------------------------------------------
 
     if (raw >= 207)
-    {
         return map(raw, 294, 207, 70, 100);
-    }
-
-
-    // --------------------------------------------------------
-    // BELOW WET REFERENCE
-    // --------------------------------------------------------
 
     return 100;
 }
 
 
 // ============================================================
-// 6. DETERMINE SOIL CONDITION
+// 7. DETERMINE SOIL CONDITION
 // ============================================================
 
 String getSoilCondition(int moisture)
 {
     if (moisture <= 15)
-    {
         return "DRY";
-    }
 
     else if (moisture <= 35)
-    {
         return "DRYISH";
-    }
 
     else if (moisture <= 70)
-    {
         return "MOIST";
-    }
 
     else
-    {
         return "WET";
-    }
 }
 
 
 // ============================================================
-// 7. SETUP
+// 8. READ LDR
+// ============================================================
+
+int readLDR()
+{
+    long total = 0;
+
+    for (int i = 0; i < LDR_SAMPLE_COUNT; i++)
+    {
+        total += analogRead(LDR_PIN);
+        delay(10);
+    }
+
+    return total / LDR_SAMPLE_COUNT;
+}
+
+
+// ============================================================
+// 9. CALCULATE RELATIVE LIGHT INDEX
+// ============================================================
+
+int calculateLightIndex(int raw)
+{
+    /*
+        Dark reference  = 1023 → index 0
+        Bright reference = 143 → index 100
+
+        Because the circuit is inverse, the map input
+        range is intentionally written as 1023 to 143.
+    */
+
+    int lightIndex = map(
+        raw,
+        LDR_DARK_REFERENCE,
+        LDR_BRIGHT_REFERENCE,
+        0,
+        100
+    );
+
+    lightIndex = constrain(lightIndex, 0, 100);
+
+    return lightIndex;
+}
+
+
+// ============================================================
+// 10. DETERMINE LIGHT CONDITION
+// ============================================================
+
+String getLightCondition(int lightIndex)
+{
+    if (lightIndex <= 20)
+        return "DARK";
+
+    else if (lightIndex <= 40)
+        return "DIM";
+
+    else if (lightIndex <= 70)
+        return "MODERATE";
+
+    else
+        return "BRIGHT";
+}
+
+
+// ============================================================
+// 11. SETUP
 // ============================================================
 
 void setup()
@@ -260,34 +270,21 @@ void setup()
 
 
 // ============================================================
-// 8. MAIN LOOP
+// 12. MAIN LOOP
 // ============================================================
 
 void loop()
 {
     // --------------------------------------------------------
-    // READ TEMPERATURE
+    // Read DHT11
     // --------------------------------------------------------
 
     float temperature = dht.readTemperature();
-
-
-    // --------------------------------------------------------
-    // READ HUMIDITY
-    // --------------------------------------------------------
-
     float humidity = dht.readHumidity();
-
-
-    // --------------------------------------------------------
-    // CHECK DHT11
-    // --------------------------------------------------------
 
     if (isnan(temperature) || isnan(humidity))
     {
-        Serial.println(
-            "{\"error\":\"DHT11 read failed\"}"
-        );
+        Serial.println("{\"error\":\"DHT11 read failed\"}");
 
         delay(READ_INTERVAL);
 
@@ -296,79 +293,74 @@ void loop()
 
 
     // --------------------------------------------------------
-    // READ SOIL
+    // Read soil sensor
     // --------------------------------------------------------
 
     int soilRaw = readSoilSensor();
 
+    int soilMoisture = calculateMoisture(soilRaw);
 
-    // --------------------------------------------------------
-    // CALCULATE MOISTURE
-    // --------------------------------------------------------
-
-    int soilMoisture =
-        calculateMoisture(soilRaw);
+    String soilCondition = getSoilCondition(soilMoisture);
 
 
     // --------------------------------------------------------
-    // DETERMINE CONDITION
+    // Read LDR
     // --------------------------------------------------------
 
-    String soilCondition =
-        getSoilCondition(soilMoisture);
+    int lightRaw = readLDR();
+
+    int lightIndex = calculateLightIndex(lightRaw);
+
+    String lightCondition = getLightCondition(lightIndex);
 
 
-    // ========================================================
-    // SEND JSON
-    // ========================================================
+    // --------------------------------------------------------
+    // Send JSON
+    // --------------------------------------------------------
 
     Serial.print("{");
 
-
-    // Temperature
     Serial.print("\"temperature\":");
     Serial.print(temperature, 1);
 
-
     Serial.print(",");
 
-
-    // Humidity
     Serial.print("\"humidity\":");
     Serial.print(humidity, 1);
 
-
     Serial.print(",");
 
-
-    // Raw ADC
     Serial.print("\"soil_raw\":");
     Serial.print(soilRaw);
 
-
     Serial.print(",");
 
-
-    // Moisture percentage
     Serial.print("\"soil_moisture\":");
     Serial.print(soilMoisture);
 
-
     Serial.print(",");
 
-
-    // Condition
     Serial.print("\"soil_condition\":\"");
     Serial.print(soilCondition);
     Serial.print("\"");
 
+    Serial.print(",");
+
+    Serial.print("\"light_raw\":");
+    Serial.print(lightRaw);
+
+    Serial.print(",");
+
+    Serial.print("\"light_index\":");
+    Serial.print(lightIndex);
+
+    Serial.print(",");
+
+    Serial.print("\"light_condition\":\"");
+    Serial.print(lightCondition);
+    Serial.print("\"");
 
     Serial.println("}");
-
-
-    // --------------------------------------------------------
-    // WAIT
-    // --------------------------------------------------------
 
     delay(READ_INTERVAL);
 }
