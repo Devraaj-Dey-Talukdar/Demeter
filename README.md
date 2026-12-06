@@ -336,4 +336,4 @@ Future capabilities are development goals and are not represented as current pro
 
 ## License
 
-No open-source license has been selected yet. Until a license is added, the repository remains subject to the default copyright rules.
+Proprietary License .. Check LICENSE for more details
