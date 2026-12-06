@@ -1,7 +1,28 @@
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+
+# Virtual environments
 .venv/
 venv/
+
+# Environment secrets
 .env
-.vscode/
+.env.*
+!.env.example
+
+# Databases and generated data
 *.db
+*.sqlite
+*.sqlite3
+
+# Testing and logs
+.pytest_cache/
+.coverage
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

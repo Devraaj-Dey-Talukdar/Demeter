@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEMETER v0.2 — Environmental Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f0e;--side:#141716;--card:#1a1e1c;--bd:#2a302d;--tx:#e8ede9;--mu:#8a958e;--ac:#10b981;--lime:#a3e635;--am:#f59e0b;--rd:#ef4444;--gy:#6b7280}
+[data-theme=light]{--bg:#f3f5f4;--side:#fff;--card:#fff;--bd:#dfe5e1;--tx:#17201b;--mu:#617066}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+aside{width:230px;background:var(--side);border-right:1px solid var(--bd);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-weight:700;letter-spacing:.18em;font-size:18px;color:var(--ac)}.sub{color:var(--mu);font-size:11px;margin-bottom:18px}
+nav a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--mu);text-decoration:none;cursor:pointer}
+nav a.on{background:rgba(16,185,129,.14);color:var(--ac)}nav a.off{opacity:.4;cursor:not-allowed}
+.sfoot{margin-top:auto;font-size:12px;color:var(--mu);display:grid;gap:6px}
+main{flex:1;min-width:0}header{display:flex;gap:12px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+header h2{margin:0;font-size:16px;margin-right:auto}.pg{padding:24px;display:grid;gap:18px;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}@keyframes pulse{50%{opacity:.4}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;min-width:0}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.lbl{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;display:flex;gap:6px;align-items:center}
+.big{font-size:38px;font-weight:600;margin:8px 0 2px;transition:color .6s}.big small{font-size:15px;color:var(--mu);font-weight:400}
+.flash{animation:fl 1s}@keyframes fl{from{background:rgba(163,230,53,.25)}}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid currentColor}
+.g{color:var(--ac)}.a{color:var(--am)}.r{color:var(--rd)}.n{color:var(--gy)}
+.badge{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}.live{background:rgba(16,185,129,.15);color:var(--ac)}.demo{background:rgba(245,158,11,.18);color:var(--am)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--gy)}.dot.g{background:var(--ac);animation:pulse 2s infinite}.dot.r{background:var(--rd)}.dot.a{background:var(--am)}
+button,select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:9px;padding:6px 12px;font:inherit;cursor:pointer}button:hover{border-color:var(--ac)}button.on{background:var(--ac);color:#04110b;border-color:var(--ac)}
+.banner{border-radius:14px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid}
+.warn{background:rgba(239,68,68,.1);border:1px solid var(--rd);color:var(--rd);padding:10px 14px;border-radius:12px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:500;font-size:12px}
+.mu{color:var(--mu);font-size:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{margin-left:auto}
+.empty{padding:36px;text-align:center;color:var(--mu);border:1px dashed var(--bd);border-radius:12px}
+.tip{cursor:help;border:1px solid var(--mu);border-radius:50%;width:15px;height:15px;font-size:10px;display:inline-grid;place-items:center}
+svg text{fill:var(--mu);font-size:10px}.tt{position:fixed;pointer-events:none;background:#000d;color:#fff;padding:6px 10px;border-radius:8px;font-size:12px;display:none;z-index:9}
+.skel{height:90px;border-radius:12px;background:linear-gradient(90deg,var(--card),var(--bd),var(--card));background-size:200%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200%}}
+@media(max-width:800px){body{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center}.sfoot,.sub{display:none}.pg{padding:14px}}
+</style></head><body>
+<aside><div class="logo">DEMETER</div><div class="sub">Environmental Intelligence System</div>
+<nav><a id="n-overview" onclick="go('overview')">▦ Overview</a><a id="n-live" onclick="go('live')">∿ Live Monitoring</a>
+<a id="n-ai" onclick="go('ai')">✦ AI Insights</a><a class="off" title="Coming soon">⚙ Settings</a></nav>
+<div class="sfoot"><b>Prototype v0.2</b><div id="s-ard"></div><div id="s-be"></div><div id="s-ai"></div></div></aside>
+<main><header><h2 id="title"></h2><span id="mbadge"></span><span id="hard"></span><span class="mu" id="hupd"></span>
+<button onclick="setMode(S.mode=='live'?'demo':'live')" id="modebtn"></button><button onclick="toggleTheme()">◐</button><span title="No notifications">🔔</span><span title="Profile">👤</span></header>
+<div id="warn"></div><div id="view" class="pg"><div class="skel"></div></div></main><div class="tt" id="tt"></div>
+<script>
+const $=s=>document.querySelector(s),RS={'1h':3600,'6h':21600,'24h':86400,'7d':604800};
+const S={mode:localStorage.dmode||'live',range:localStorage.drange||'1h',page:'overview',status:null,health:null,hist:[],recent:[],aiInsights:null,aiError:null,down:false,paused:false,clearId:0,feed:[],demo:[],prevId:0};
+document.documentElement.dataset.theme=localStorage.dtheme||'dark';
+const toggleTheme=()=>{const t=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.dtheme=t};
+const T=ts=>new Date(String(ts).replace(' ','T')),fmtT=ts=>ts?T(ts).toLocaleString():'—',hm=ts=>T(ts).toLocaleTimeString();
+const col=s=>{s=String(s||'').toUpperCase();return /VERY|CONCERN|HIGH$/.test(s)&&!/^HIGH$/.test(s)?'r':/HIGH|ELEV|DRY|LOW|WET/.test(s)?'a':/NORMAL|MOIST/.test(s)?'g':'n'};
+const pill=s=>`<span class="pill ${col(s)}">${s||'UNKNOWN'}</span>`;
+const v=(x,d=1)=>x==null?'<span class="mu">Unavailable</span>':(+x).toFixed(d);
+const css=c=>({g:'#10b981',a:'#f59e0b',r:'#ef4444',n:'#6b7280'}[c]);
+/* ---------- demo data (never mixed with DB data) ---------- */
+function dsmi(r){const P=[[429,0],[420,5],[415,10],[373,30],[353,40],[335,50],[294,70],[207,100]];if(r>=429)return 0;if(r<207)return 100;for(let i=0;i<P.length-1;i++){const[a,x]=P[i],[b,y]=P[i+1];if(r>=b)return x+(a-r)/(a-b)*(y-x)}return 100}
+const cT=t=>t>=35?'HIGH':t>=30?'ELEVATED':t<15?'LOW':'NORMAL',cH=h=>h>=80?'VERY HIGH':h>=60?'HIGH':h<30?'LOW':'NORMAL',cS=s=>s<20?'VERY DRY':s<40?'DRY':s<70?'MOIST':'WET';
+let did=0;function mk(t){const d=t/864e5*2*Math.PI,T=26+5*Math.sin(d-1.5)+Math.random()-.5,H=Math.min(99,62-10*Math.sin(d-1.5)+Math.random()*2),raw=Math.round(330+60*Math.sin(d/3)+Math.random()*6),s=Math.round(dsmi(raw)*10)/10;
+const ts=new Date(t-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,19).replace('T',' ');
+const lightRaw=Math.round(520+220*Math.sin(d/2)+Math.random()*20),lightIndex=Math.max(0,Math.min(100,Math.round(100-lightRaw/1023*100))),lightStatus=lightIndex<=20?'DARK':lightIndex<=40?'DIM':lightIndex<=70?'MODERATE':'BRIGHT';const st=[cT(T),cH(H),cS(s)],o=st.some(x=>/VERY|HIGH$/.test(x)&&x!='HIGH'&&x!='HIGH')?'CONCERNING':st.every(x=>x=='NORMAL'||x=='MOIST')?'NORMAL':'ELEVATED';
+return{id:++did,timestamp:ts,temperature:+T.toFixed(1),humidity:+H.toFixed(1),soil_raw:raw,soil_moisture:s,temp_status:st[0],humidity_status:st[1],soil_status:st[2],light_raw:lightRaw,light_index:lightIndex,light_status:lightStatus,overall_status:o}}
+for(let t=Date.now()-6048e5;t<Date.now();t+=12e4)S.demo.push(mk(t));
+/* ---------- data layer ---------- */
+const api=async p=>{const r=await fetch('/api'+p);if(!r.ok)throw new Error(r.status+' '+(await r.json().catch(()=>({detail:''}))).detail);return r.json()};
+async function poll(){
+ if(S.mode=='demo'){S.demo.push(mk(Date.now()));if(S.demo.length>6e3)S.demo.shift();S.down=false;
+  S.status={mode:'demo',arduino:{connected:false,port:'simulated'},database:{status:'demo data',readings:S.demo.length},ai:{available:false},stale:false};S.health=null;
+  S.recent=S.demo.slice(-50).reverse();S.hist=S.demo.filter(r=>T(r.timestamp)>Date.now()-RS[S.range]*1e3);}
+ else try{const[st,rc,h,hi]=await Promise.all([api('/status'),api('/readings/recent?limit=50'),api('/device/health'),api('/readings/history?range='+S.range+'&limit=800')]);
+  S.status=st;S.recent=rc;S.health=h;S.hist=hi.readings;S.down=false;
+  try{S.aiInsights=await api('/ai/insights?limit=12');S.aiError=null}catch(aiErr){S.aiError=aiErr.message}
+ }catch(e){S.down=true;S.err=e.message}
+ if(!S.paused){const nid=S.recent[0]?.id||0;S.newData=nid!=S.prevId;S.prevId=nid;S.feed=S.recent.filter(r=>r.id>S.clearId).slice(0,20)}
+ render()}
+const last=()=>S.recent[0],prev=()=>S.recent[1];
+/* ---------- charts ---------- */
+const reg={};
+function spark(pts,c,w=200,h=40){if(pts.length<2)return`<div class="mu">Not enough data</div>`;const mn=Math.min(...pts),mx=Math.max(...pts),r=mx-mn||1;
+ return`<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${css(c)}" stroke-width="2" points="${pts.map((p,i)=>(i/(pts.length-1)*w)+','+(h-3-(p-mn)/r*(h-6))).join(' ')}"/></svg>`}
+function chart(id,series,H=190){const n=series[0]?.data.length||0;if(n<2)return`<div class="empty">More readings are required to draw a trend. Data will appear as the sensor reports.</div>`;
+ const W=700,pl=38,x=i=>pl+i/(n-1)*(W-pl-8);reg[id]={series,n,W,pl,H};let g='',sc=[];
+ series.forEach(s=>{if(s.hidden)return;const d=s.data.map(r=>r.v).filter(z=>z!=null);if(!d.length){s.noData=true;return}const mn=Math.min(...d),mx=Math.max(...d),rg=(mx-mn)||1;s.mn=mn;s.rg=rg;
+  g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2" points="${s.data.map((r,i)=>r.v==null?'':x(i)+','+(H-20-(r.v-mn)/rg*(H-40))).join(' ')}"/>`});
+ const vis=series.find(s=>!s.hidden&&!s.noData);let ax='';if(vis){for(let k=0;k<=3;k++){const val=vis.mn+vis.rg*k/3,y=H-20-k/3*(H-40);ax+=`<line x1="${pl}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text x="2" y="${y+3}">${val.toFixed(1)}</text>`}
+  ax+=`<text x="${pl}" y="${H-3}">${hm(vis.data[0].t)}</text><text x="${W-60}" y="${H-3}">${hm(vis.data[n-1].t)}</text>`}
+ return`<svg data-c="${id}" viewBox="0 0 ${W} ${H}" width="100%" height="${H}">${ax}${g}<line class="cur" y1="10" y2="${H-20}" stroke="var(--mu)" display="none"/></svg>`}
+function bindCharts(){document.querySelectorAll('svg[data-c]').forEach(sv=>{const c=reg[sv.dataset.c],tt=$('#tt');sv.onmousemove=e=>{const b=sv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*c.W,i=Math.max(0,Math.min(c.n-1,Math.round((px-c.pl)/(c.W-c.pl-8)*(c.n-1))));
+ const cur=sv.querySelector('.cur'),xx=c.pl+i/(c.n-1)*(c.W-c.pl-8);cur.setAttribute('x1',xx);cur.setAttribute('x2',xx);cur.removeAttribute('display');
+ tt.style.display='block';tt.style.left=e.clientX+14+'px';tt.style.top=e.clientY+10+'px';tt.innerHTML=`<b>${fmtT(c.series[0].data[i].t)}</b><br>`+c.series.filter(s=>!s.hidden).map(s=>`<span style="color:${s.color}">●</span> ${s.name}: ${s.data[i].v==null?'—':s.data[i].v+' '+s.unit}`).join('<br>')};
+ sv.onmouseleave=()=>{$('#tt').style.display='none';sv.querySelector('.cur').setAttribute('display','none')}})}
+const hide={};const ser=(rows,k,name,color,unit)=>({id:k,name,color,unit,hidden:hide[k],data:rows.map(r=>({t:r.timestamp,v:r[k]}))});
+function gauge(val,status,size=150){const p=val==null?0:val/100,c=2*Math.PI*54,cl=css(val==null?'n':col(status)==='g'?'g':col(status));
+ return`<svg viewBox="0 0 140 140" width="${size}" height="${size}"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--bd)" stroke-width="12"/><circle cx="70" cy="70" r="54" fill="none" stroke="${cl}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 70 70)" style="transition:stroke-dasharray .8s,stroke .6s"/>
+ <text x="70" y="76" text-anchor="middle" style="font-size:30px;font-weight:600;fill:var(--tx)">${val==null?'—':Math.round(val)}</text><text x="70" y="94" text-anchor="middle">/ 100</text></svg>`}
+const IC={t:'M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z',h:'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z',a:'M22 12h-4l-3 9L9 3l-3 9H2'};
+const ic=k=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[k]}"/></svg>`;
+const tip=t=>`<span class="tip" title="${t}">i</span>`;
+const DSMI_TIP='DSMI is a relative soil moisture index calibrated for the tested soil sample. It is not a universal volumetric water content measurement.';
+const ADC_TIP='Raw analog-to-digital reading from the capacitive sensor. Values are generally lower as the tested soil becomes wetter.';
+function trend(k){const a=last()?.[k],b=prev()?.[k];if(a==null||b==null)return'';const d=a-b;return d==0?'→ steady':(d>0?'↑ +':'↓ ')+d.toFixed(1)}
+function csv(rows,name){const h=['id','timestamp','temperature','humidity','soil_raw','soil_moisture','light_raw','light_index','temp_status','humidity_status','soil_status','light_status','overall_status'];
+ const b=new Blob([h.join(',')+'\n'+rows.map(r=>h.map(k=>r[k]??'').join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+(S.mode=='demo'?'_DEMO':'')+'.csv';a.click()}
+/* ---------- shared chrome ---------- */
+function chrome(){const st=S.status,l=last(),stale=S.down||st?.stale;
+ $('#title').textContent=({overview:'Overview',live:'Live Monitoring',ai:'AI Insights'})[S.page]||'DEMETER';
+ $('#mbadge').innerHTML=S.mode=='demo'?'<span class="badge demo">DEMO DATA</span>':'<span class="badge live">LIVE</span>';
+ const ard=S.mode=='demo'?['a','Simulated (not hardware)']:st?.arduino.connected?['g','Arduino connected']:['r','Arduino disconnected'];
+ $('#hard').innerHTML=`<span class="dot ${ard[0]}"></span>${ard[1]}`;$('#hupd').textContent='Updated '+(l?hm(l.timestamp):'never');
+ $('#modebtn').textContent=S.mode=='live'?'Switch to Demo':'Switch to Live';
+ $('#s-ard').innerHTML=`<span class="dot ${ard[0]}"></span>Arduino: ${S.mode=='demo'?'simulated':st?.arduino.connected?'connected':'offline'}`;
+ $('#s-be').innerHTML=`<span class="dot ${S.mode=='demo'?'a':S.down?'r':'g'}"></span>Backend: ${S.mode=='demo'?'demo':S.down?'unreachable':'online'}`;
+ $('#s-ai').innerHTML=`<span class="dot ${st?.ai?.available?'g':'r'}"></span>AI: ${S.mode=='demo'?'not used':st?.ai?.available?'available':'unavailable'}`;
+ let w='';if(S.mode=='live'&&S.down)w=`<div class="warn" style="margin:16px 24px 0">⚠ Backend unreachable (${S.err}). Showing last valid values — stale. Retrying every 5 s.</div>`;
+ else if(S.mode=='live'&&st&&!st.arduino.connected)w=`<div class="warn" style="margin:16px 24px 0">⚠ No fresh readings${st.arduino.last_seen?' since '+fmtT(st.arduino.last_seen):''}. Check that monitor.py is running and the Arduino is on ${st.arduino.port}. Stored readings are preserved.</div>`;
+ $('#warn').innerHTML=w;['overview','live','ai'].forEach(p=>$('#n-'+p).classList.toggle('on',p==S.page))}
+const stat=(name,ok,detail)=>`<div class="card"><div class="lbl"><span class="dot ${ok==null?'n':ok?'g':'r'}"></span>${name}</div><div style="margin-top:8px">${detail}</div></div>`;
+function sysStatus(){const st=S.status,h=S.health;if(S.mode=='demo')return`<div class="grid4">${stat('Arduino',false,'Simulated — no hardware')}${stat('Python backend',null,'Not used in demo')}${stat('SQLite',null,'Not used in demo')}${stat('Ollama / Gemma',null,'Not used in demo')}</div>`;
+ if(!st)return`<div class="skel"></div>`;const ai=st.ai;
+ return`<div class="grid4">${stat('Arduino UNO R3',st.arduino.connected,`${st.arduino.port} @ ${st.arduino.baud} baud<br><span class="mu">Last: ${fmtT(st.arduino.last_seen)}</span>`)}
+ ${stat('Python backend',!S.down,S.down?'Unreachable':`Operational · poll ${st.poll_interval}s<br><span class="mu">Last reading: ${fmtT(st.latest_reading)}</span>`)}
+ ${stat('SQLite',st.database.status=='operational',`${st.database.status}<br><span class="mu">${st.database.readings} readings</span>`)}
+ ${stat('Ollama',ai.available,ai.available?`${ai.model}${ai.model_installed?'':' (not installed)'}`:`Unavailable<br><span class="mu">${ai.model||'gemma3:4b'}</span>`)}
+ ${stat('LDR sensor',h?.ldr?.ok??null,h?.ldr?.ok?'Reading available':'Waiting for valid light data')}</div>`}
+/* ---------- pages ---------- */
+const cardMini=(lbl,k,icn,unit,statusKey,color,tipTxt)=>{const l=last(),s=S.hist.map(r=>r[k]).filter(x=>x!=null);
+ return`<div class="card"><div class="lbl">${icn?ic(icn):''}${lbl}${tipTxt?tip(tipTxt):''}</div><div class="big ${S.newData?'flash':''}">${l?v(l[k],k=='soil_raw'?0:1):'—'}<small> ${unit}</small></div>
+ <div>${statusKey&&l?pill(l[statusKey]):''} <span class="mu">${trend(k)}</span></div>${spark(s,l&&statusKey?col(l[statusKey]):'g')}<div class="mu">${l?fmtT(l.timestamp):'No data'}</div></div>`};
+function overview(){const l=last(),os=l?(l.overall_status||'UNKNOWN').toUpperCase():'UNKNOWN',c=col(os);
+ const hl=(n,val,u,s,t)=>`<div class="card" style="border-left:4px solid ${css(col(s))}"><div class="lbl">${n}</div><div style="font-size:20px;margin:6px 0">${val==null?'Unavailable':val+' '+u} ${pill(s)}</div><div class="mu">${t}</div></div>`;
+ const rg=['1h','6h','24h','7d'].map(r=>`<button class="${S.range==r?'on':''}" onclick="setRange('${r}')">${{'1h':'Last hour','6h':'6 hours','24h':'24 hours','7d':'7 days'}[r]}</button>`).join('');
+ const sr=[ser(S.hist,'temperature','Temperature','#f59e0b','°C'),ser(S.hist,'humidity','Humidity','#38bdf8','% RH'),ser(S.hist,'soil_moisture','DSMI','#10b981','DSMI'),ser(S.hist,'light_index','Light index','#a78bfa','/100')];
+ const tg=sr.map(s=>`<button class="${hide[s.id]?'':'on'}" onclick="hide['${s.id}']=!hide['${s.id}'];render()">${s.name}</button>`).join('');
+ return`<div><h1 style="margin:0">Environmental Overview</h1><div class="mu">Monitor your environment. Understand the changes. Make informed decisions.</div><div class="mu" style="margin-top:6px">${new Date().toLocaleString()} · Last sensor update: ${l?fmtT(l.timestamp):'none'}</div></div>
+ <div class="banner ${c}" style="border-color:${css(c)};background:${css(c)}18"><div><div class="lbl">Overall condition</div><div style="font-size:28px;font-weight:700" class="${c}">${os}</div></div><div class="mu">Classification from the DEMETER analysis engine${S.mode=='demo'?' (demo rules)':''}</div></div>
+ <div class="grid4">${cardMini('Air Temperature','temperature','t','°C','temp_status')}${cardMini('Atmospheric Humidity','humidity','h','% RH','humidity_status')}
+ <div class="card" style="text-align:center"><div class="lbl" style="justify-content:center">Demeter Soil Moisture Index ${tip(DSMI_TIP)}</div>${gauge(l?.soil_moisture,l?.soil_status,170)}<div>${l?pill(l.soil_status):''} <span class="mu">${trend('soil_moisture')}</span></div>${spark(S.hist.map(r=>r.soil_moisture).filter(x=>x!=null),'g')}<div class="mu">${l?fmtT(l.timestamp):'No data'}</div></div>
+ ${cardMini('Raw Soil ADC','soil_raw','a','ADC',null,'',ADC_TIP).replace('</div><div class="mu">','</div><div>'+(l&&l.soil_raw!=null?'<span class="pill g">Sensor OK</span>':'<span class="pill n">Unavailable</span>')+'</div><div class="mu">')}${cardMini('Demeter Light Index','light_index',null,'/100','light_status')}${cardMini('Raw LDR ADC','light_raw',null,'ADC',null)}</div>
+ <h3 style="margin:0">Environmental Health</h3><div class="grid3">${hl('Temperature',l?.temperature,'°C',l?.temp_status||'UNKNOWN','Air temperature classification')}${hl('Atmospheric humidity',l?.humidity,'% RH',l?.humidity_status||'UNKNOWN','Relative humidity classification')}${hl('Soil moisture (DSMI)',l?.soil_moisture,'/100',l?.soil_status||'UNKNOWN','Relative index for the tested soil sample')}${hl('Relative light index',l?.light_index,'/100',l?.light_status||'UNKNOWN','LDR-derived relative brightness; not lux')}</div>
+ <div class="card"><div class="row"><h3 style="margin:0">Environmental Activity</h3><span class="sp row">${tg}</span><span class="row">${rg}</span></div><div style="margin-top:12px">${chart('ov',sr)}</div><div class="mu">Each line is scaled to its own range; hover for exact values. Left axis follows the first visible line.</div></div>
+ <div class="card"><div class="row"><h3 style="margin:0">Recent Readings</h3><span class="sp row"><button onclick="poll()">Refresh</button><button onclick="go('live')">View all</button><button onclick="csv(S.recent.slice(0,10),'demeter_recent')">Export CSV</button></span></div>
+ <div class="tbl">${S.recent.length?`<table><tr><th>Timestamp</th><th>Temp °C</th><th>Humidity %RH</th><th>DSMI</th><th>Raw Soil ADC</th><th>Light Index</th><th>Light Status</th><th>Overall</th></tr>${S.recent.slice(0,10).map(r=>`<tr><td>${fmtT(r.timestamp)}</td><td>${v(r.temperature)}</td><td>${v(r.humidity)}</td><td>${v(r.soil_moisture)}</td><td>${r.soil_raw??'—'}</td><td>${r.light_index??'—'}</td><td>${r.light_status?pill(r.light_status):'—'}</td><td>${pill(r.overall_status)}</td></tr>`).join('')}</table>`:'<div class="empty">No readings yet.</div>'}</div></div>
+ <h3 style="margin:0">System Status</h3>${sysStatus()}`}
+function panel(lbl,k,icn,unit,sk,d){const l=last(),p=prev(),dv=l&&p&&l[k]!=null&&p[k]!=null?(l[k]-p[k]):null;
+ const body=(k=='soil_moisture'||k=='light_index')?`<div style="text-align:center">${gauge(l?.[k],k=='soil_moisture'?l?.soil_status:l?.light_status,150)}</div>`:`<div class="big ${S.newData?'flash':''}">${l?v(l[k],d):'—'}<small> ${unit}</small></div>`;
+ const bar=k=='humidity'&&l?.humidity!=null?`<div style="height:8px;background:var(--bd);border-radius:9px"><div style="height:100%;width:${l.humidity}%;background:${css(col(l.humidity_status))};border-radius:9px;transition:width .8s"></div></div>`:k=='temperature'&&l?.temperature!=null?`<div style="height:8px;background:var(--bd);border-radius:9px"><div style="height:100%;width:${Math.max(0,Math.min(100,(l.temperature+10)/60*100))}%;background:${css(col(l.temp_status))};border-radius:9px;transition:width .8s"></div></div>`:'';
+ const he=S.health;const err=k=='temperature'||k=='humidity'?he?.dht11:k=='soil_moisture'||k=='soil_raw'?he?.capacitive_sensor:k=='light_index'||k=='light_raw'?he?.ldr:null;
+ return`<div class="card"><div class="lbl">${icn?ic(icn):''}${lbl}${k=='soil_moisture'?tip(DSMI_TIP):k=='soil_raw'?tip(ADC_TIP):k=='light_index'?tip('Relative brightness index from the LDR; not lux.'):''}</div>${body}${bar}
+ <div style="margin:6px 0">${sk&&l?pill(l[sk]):l&&k=='soil_raw'?'<span class="pill g">Reading OK</span>':''}</div>
+ <div class="mu">Previous: ${p?.[k]??'—'} · Change: ${dv==null?'—':(dv>0?'+':'')+dv.toFixed(d)}</div>${err&&!err.ok?`<div class="r" style="font-size:12px">${err.error}</div>`:''}
+ ${spark(S.recent.slice(0,30).reverse().map(r=>r[k]).filter(x=>x!=null),sk&&l?col(l[sk]):'g')}<div class="mu">${l?fmtT(l.timestamp):'No data'}</div></div>`}
+function live(){const rows=S.recent.slice(0,50).reverse(),st=S.status,h=S.health;
+ const ch=(id,k,n,c,u)=>`<div class="card"><div class="lbl">${n}</div>${chart(id,[{id:k,name:n,color:c,unit:u,data:rows.map(r=>({t:r.timestamp,v:r[k]}))}],170)}</div>`;
+ return`<div class="row"><div><h1 style="margin:0">Live Sensor Monitoring</h1><div class="mu">Real-time environmental telemetry from the DEMETER sensor node.</div></div>
+ <span class="sp row">${S.mode=='demo'?'<span class="badge demo">DEMO DATA</span>':'<span class="badge live">LIVE</span>'}<span><span class="dot ${S.down?'r':'g'}"></span>${S.paused?'Display paused':'Auto-update'}</span><span class="mu">Last: ${last()?hm(last().timestamp):'—'}</span><button onclick="poll()">Refresh</button></span></div>
+ ${last()?'':'<div class="empty">No readings received yet. Start monitor.py or switch to Demo mode.</div>'}
+ <div class="grid4">${panel('Temperature','temperature','t','°C','temp_status',1)}${panel('Atmospheric Humidity','humidity','h','% RH','humidity_status',1)}${panel('Demeter Soil Moisture Index','soil_moisture',null,'DSMI','soil_status',1)}${panel('Raw Soil ADC','soil_raw','a','ADC',null,0)}${panel('Demeter Light Index','light_index',null,'/100','light_status',0)}${panel('Raw LDR ADC','light_raw',null,'ADC',null,0)}</div>
+ <div class="card"><div class="row"><h3 style="margin:0">Incoming Sensor Telemetry</h3><span class="sp row"><button onclick="S.paused=!S.paused;render()">${S.paused?'▶ Resume':'⏸ Pause'}</button><button onclick="S.clearId=S.recent[0]?.id||0;S.feed=[];render()">Clear display</button><button onclick="csv(S.feed,'demeter_feed')">Export CSV</button><button onclick="poll()">Refresh</button></span></div>
+ <div class="mu">Pausing or clearing only affects this view — the Arduino and database storage continue.</div><div class="tbl">${S.feed.length?`<table><tr><th>ID</th><th>Timestamp</th><th>Temp</th><th>Humidity</th><th>Soil ADC</th><th>DSMI</th><th>LDR ADC</th><th>Light Index</th><th>Temp</th><th>Humidity</th><th>Soil</th><th>Light</th></tr>${S.feed.map(r=>`<tr><td>${r.id}</td><td>${fmtT(r.timestamp)}</td><td>${v(r.temperature)}</td><td>${v(r.humidity)}</td><td>${r.soil_raw??'—'}</td><td>${v(r.soil_moisture)}</td><td>${r.light_raw??'—'}</td><td>${r.light_index??'—'}</td><td>${pill(r.temp_status)}</td><td>${pill(r.humidity_status)}</td><td>${pill(r.soil_status)}</td><td>${r.light_status?pill(r.light_status):'—'}</td></tr>`).join('')}</table>`:'<div class="empty">Feed is empty.</div>'}</div></div>
+ <div class="grid3">${ch('l1','temperature','Temperature (°C)','#f59e0b','°C')}${ch('l2','humidity','Atmospheric humidity (% RH)','#38bdf8','% RH')}${ch('l3','soil_moisture','Demeter Soil Moisture Index','#10b981','DSMI')}${ch('l4','light_index','Relative light index','#a78bfa','/100')}</div>
+ <h3 style="margin:0">Connection & Communication</h3>${sysStatus()}${S.mode=='live'&&h?`<div class="mu">Validation: DHT11 ${h.dht11.ok?'OK':'error'} · Capacitive sensor ${h.capacitive_sensor.ok?'OK':'error'} · LDR ${h.ldr?.ok?'OK':'error'}</div>`:''}`}
+function esc(x){return String(x??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]))}
+function aiSnapshot(r){return `<div class="grid4"><div class="card"><div class="lbl">Temperature</div><div class="big">${r.temperature==null?'—':v(r.temperature)}<small> °C</small></div>${pill(r.temp_status)}</div><div class="card"><div class="lbl">Humidity</div><div class="big">${r.humidity==null?'—':v(r.humidity)}<small> % RH</small></div>${pill(r.humidity_status)}</div><div class="card"><div class="lbl">Soil moisture index</div><div class="big">${r.soil_moisture??'—'}<small> /100</small></div>${pill(r.soil_status)}</div><div class="card"><div class="lbl">Relative light index</div><div class="big">${r.light_index??'—'}<small> /100</small></div>${pill(r.light_status)}</div></div>`}
+function aiReport(r,expanded=false){const status=r.status||'completed',when=r.analysis_timestamp||r.timestamp;return `<article class="card"><div class="row"><div><b>Reading #${r.id}</b><div class="mu">${fmtT(when)} · Overall ${pill(r.overall_status)}</div></div><span class="sp">${pill(status==='error'?'AI ERROR':'COMPLETED')}</span></div><div class="ai-response" style="white-space:pre-wrap;line-height:1.7;margin-top:14px">${esc(r.ai_response)}</div>${expanded?aiSnapshot(r):''}</article>`}
+function aiPage(){const a=S.aiInsights,latest=a?.latest,counts=a?.counts||{pending:0,completed:0,failed:0};
+ if(S.mode==='demo')return `<div><h1 style="margin:0">AI Insights</h1><div class="mu">AI reports are disabled in demo mode. Switch to Live to view locally generated Gemma analyses.</div></div><div class="empty">Demo sensor values are simulated and are not sent to Ollama.</div>`;
+ if(S.aiError)return `<div><h1 style="margin:0">AI Insights</h1><div class="mu">Local AI interpretation from Ollama and Gemma.</div></div><div class="warn">Could not load AI reports: ${esc(S.aiError)}</div>`;
+ const ollama=a?.ollama,interval=Math.round((a?.analysis_interval_seconds||300)/60);
+ return `<div class="row"><div><h1 style="margin:0">AI Insights</h1><div class="mu">Environmental interpretation generated locally by ${esc(a?.model||'Gemma 3 4B')}.</div></div><span class="sp"><button onclick="poll()">↻ Refresh</button></span></div>
+ <div class="grid4">${stat('Ollama service',!!ollama?.available,ollama?.available?`${esc(a.model)} · ${ollama.model_installed?'model installed':'model not installed'}`:'Ollama unavailable')}${stat('Analyses completed',true,String(counts.completed))}${stat('Analyses pending',counts.pending===0, String(counts.pending))}${stat('Analysis errors',counts.failed===0,String(counts.failed))}</div>
+ <div class="card"><div class="row"><h3 style="margin:0">Latest AI analysis</h3><span class="sp mu">Automatic analysis · approximately every ${interval} minutes</span></div>
+ ${latest?`<div class="mu" style="margin:8px 0 12px">Model: ${esc(a.model)} · Analysis completed: ${fmtT(latest.analysis_timestamp||latest.timestamp)}</div>${aiReport(latest,true)}`:counts.pending?`<div class="empty">Your first analysis is queued. Gemma is processing the latest validated sensor reading. This page will update automatically.</div>`:`<div class="empty">No AI reports yet. Keep the sensor monitor running. Demeter queues an analysis after the first valid reading.</div>`}</div>
+ <div class="card"><h3 style="margin-top:0">How Demeter generates insights</h3><ol style="line-height:1.8;color:var(--mu)"><li>Python validates incoming sensor measurements.</li><li>Demeter's deterministic engine assigns temperature, humidity, soil and light classifications.</li><li>The background worker sends a constrained prompt to local Ollama/Gemma.</li><li>The response is stored against the exact sensor reading that triggered it.</li><li>This page retrieves stored reports; opening or refreshing it never triggers model inference.</li></ol><div class="mu">The soil and light values are relative prototype indices, not laboratory VWC or lux. AI output is advisory and cannot diagnose crop disease or establish crop-specific requirements.</div></div>
+ <div><h3 style="margin:0 0 10px">Previous AI analyses</h3>${a?.history?.length?a.history.map(r=>aiReport(r,false)).join(''):'<div class="empty">Previous reports will appear here after Gemma completes its first analysis.</div>'}</div>`}
+function render(){chrome();$('#view').innerHTML=S.page=='overview'?overview():S.page=='live'?live():aiPage();bindCharts()}
+function go(p){S.page=p;location.hash=p;render();if(p==='ai')poll()}
+function setRange(r){S.range=localStorage.drange=r;poll()}
+function setMode(m){S.mode=localStorage.dmode=m;S.recent=[];S.hist=[];S.status=null;S.health=null;S.feed=[];S.clearId=0;S.prevId=0;render();poll()}
+S.page=['#live','#ai'].includes(location.hash)?location.hash.slice(1):'overview';render();poll();
+setInterval(()=>{if(S.mode=='demo')poll();else poll()},S.mode=='demo'?3000:5000);
+</script></body></html>
